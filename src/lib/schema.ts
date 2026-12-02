@@ -1,5 +1,8 @@
 import { z } from 'astro/zod';
 
+// Zodin omat (muokkaamattomat) virheilmoitukset suomeksi.
+z.config(z.locales.fi());
+
 /** Tagin sallittu muoto: pienet kirjaimet, numerot ja väliviiva. */
 export const TAG_PATTERN = /^[a-zåäö0-9-]+$/;
 
@@ -9,7 +12,8 @@ export const TAG_PATTERN = /^[a-zåäö0-9-]+$/;
  */
 export function recipeSchema<T extends z.ZodType>(imageSchema: T) {
   return z
-    .object({
+    .strictObject(
+      {
       title: z
         .string({ error: 'title puuttuu' })
         .min(3, 'title on liian lyhyt, vähintään 3 merkkiä')
@@ -55,8 +59,14 @@ export function recipeSchema<T extends z.ZodType>(imageSchema: T) {
         .max(8, 'tags: enintään 8 tagia'),
       created: z.coerce.date({ error: 'created puuttuu tai ei ole päivämäärä (YYYY-MM-DD)' }),
       updated: z.coerce.date({ error: 'updated puuttuu tai ei ole päivämäärä (YYYY-MM-DD)' }),
-    })
-    .strict()
+      },
+      {
+        error: (iss) =>
+          iss.code === 'unrecognized_keys'
+            ? `tuntematon kenttä: ${iss.keys.join(', ')} (tarkista kirjoitusasu, ks. content/_template.md)`
+            : undefined,
+      },
+    )
     .refine((d) => d.updated >= d.created, {
       message: 'updated ei voi olla ennen created-päivää',
       path: ['updated'],

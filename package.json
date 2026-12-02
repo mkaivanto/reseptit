@@ -11,7 +11,13 @@
     "build": "astro build && pagefind",
     "preview": "astro preview",
     "check": "astro check",
-    "astro": "astro"
+    "astro": "astro",
+    "lint:content": "node scripts/lint-content.mjs",
+    "tags": "node scripts/list-tags.mjs",
+    "image:add": "node scripts/add-image.mjs",
+    "test": "vitest run --exclude tests/dist.test.ts",
+    "test:dist": "vitest run tests/dist.test.ts",
+    "verify": "npm run lint:content && npm run check && npm run test && npm run build && npm run test:dist"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
@@ -22,6 +28,7 @@
     "@astrojs/check": "^0.9.12",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
+    "heic-decode": "^2.1.0",
     "pagefind": "^1.6.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
