@@ -2,44 +2,54 @@
 import Layout from '../components/Layout.astro';
 import { url } from '../lib/url';
 
+// Pagefind indeksoi polut ilman base-polkua, joten se lisätään tuloslinkkeihin.
+// Bundle-polku annetaan erikseen, koska module-skriptistä sitä ei tunnisteta automaattisesti.
 const base = import.meta.env.BASE_URL;
+const bundlePath = url('pagefind/');
 ---
 
 <Layout title="Haku" description="Hae reseptejä nimellä, ainesosalla tai tagilla.">
-  <link slot="head" rel="stylesheet" href={url('pagefind/pagefind-ui.css')} />
+  <link slot="head" rel="stylesheet" href={url('pagefind/pagefind-component-ui.css')} />
   <h1 class="mb-6 text-3xl font-bold">Haku</h1>
-  <div id="haku" data-base={base}>
-    <noscript>Haku vaatii JavaScriptin. Voit selata reseptejä myös <a href={url('tagit/')}>tagien</a> kautta.</noscript>
+
+  <pagefind-config base-url={base} bundle-path={bundlePath}></pagefind-config>
+  <div class="haku flex flex-col gap-4">
+    <pagefind-input placeholder="Hae reseptejä, esim. lohi tai pulla" autofocus></pagefind-input>
+    <pagefind-summary></pagefind-summary>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-[12rem_minmax(0,1fr)]">
+      <pagefind-filter-pane open="tagi" class="min-w-0"></pagefind-filter-pane>
+      <pagefind-results show-images hide-sub-results class="min-w-0"></pagefind-results>
+    </div>
   </div>
-  <script is:inline src={url('pagefind/pagefind-ui.js')}></script>
-  <script is:inline>
-    (function () {
-      var el = document.getElementById('haku');
-      if (typeof PagefindUI === 'undefined') {
-        el.textContent = 'Hakuindeksiä ei löytynyt. Haku toimii vasta valmiissa buildissa (npm run build).';
-        return;
-      }
-      var ui = new PagefindUI({
-        element: '#haku',
-        baseUrl: el.dataset.base,
-        showImages: true,
-        showSubResults: false,
-        resetStyles: false,
-        autofocus: true,
-      });
-      var q = new URLSearchParams(window.location.search).get('q');
-      if (q) ui.triggerSearch(q);
-    })();
+  <noscript>Haku vaatii JavaScriptin. Voit selata reseptejä myös <a href={url('tagit/')}>tagien</a> kautta.</noscript>
+
+  <script is:inline type="module" src={url('pagefind/pagefind-component-ui.js')}></script>
+  <script is:inline type="module">
+    // Etusivun hakukenttä ohjaa tänne ?q=-parametrilla.
+    const q = new URLSearchParams(window.location.search).get('q');
+    const pf = window.PagefindComponents;
+    if (!pf) {
+      document.querySelector('.haku').textContent =
+        'Hakuindeksiä ei löytynyt. Haku toimii vasta valmiissa buildissa (npm run build).';
+    } else if (q) {
+      pf.getInstanceManager().getInstance('default').triggerSearch(q);
+    }
   </script>
 </Layout>
 
 <style is:global>
-  #haku {
-    --pagefind-ui-primary: var(--color-accent);
-    --pagefind-ui-text: var(--color-text);
-    --pagefind-ui-background: var(--color-surface);
-    --pagefind-ui-border: var(--color-border);
-    --pagefind-ui-tag: var(--color-tag-bg);
-    --pagefind-ui-font: inherit;
+  .haku,
+  pagefind-config {
+    --pf-text: var(--color-text);
+    --pf-text-secondary: var(--color-muted);
+    --pf-text-muted: var(--color-muted);
+    --pf-background: var(--color-surface);
+    --pf-border: var(--color-border);
+    --pf-border-focus: var(--color-accent);
+    --pf-hover: var(--color-tag-bg);
+    --pf-font: inherit;
+    --pf-input-height: 44px;
+    --pf-image-width: 96px;
+    --pf-image-height: 72px;
   }
 </style>

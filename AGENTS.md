@@ -81,7 +81,7 @@ Puhu suomea ja selkokieltä. Älä selitä Gitiä, PR:iä tai koodia, ellei käy
 
 - `src/lib/schema.ts`: Zod-skeema (yksi totuus kentistä ja säännöistä), jota käyttävät `src/content.config.ts`, `scripts/lint-content.mjs` ja testit.
 - `src/lib/recipes.ts`: järjestys, tagien kokoaminen ja slugify. `src/lib/url.ts`: base-polun huomioivat linkit.
-- `src/pages/`: etusivu, `reseptit/[slug]`, `tagit/`, `tagit/[tag]`, `haku` (Pagefind Default UI) ja `404`.
+- `src/pages/`: etusivu, `reseptit/[slug]`, `tagit/`, `tagit/[tag]`, `haku` (Pagefind Component UI, suodatin `tagi`) ja `404`.
 - `scripts/`: `add-image.mjs`, `lint-content.mjs`, `list-tags.mjs` sekä yhteinen `lib/content.mjs`.
 - `tests/`: Vitest. `tests/fixtures/invalid/*.md` ovat rikkinäisiä esimerkkejä, joissa rivi `# odotettu: …` kertoo odotetun virheen. `tests/dist.test.ts` on buildin jälkeinen savutesti.
 - CI/CD ja repon asetukset: `.github/workflows/` ja `docs/SETUP.md`.
