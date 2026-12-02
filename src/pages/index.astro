@@ -1,12 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
-import '../styles/global.css';
-const recipes = await getCollection('recipes');
+import Layout from '../components/Layout.astro';
+import RecipeGrid from '../components/RecipeGrid.astro';
+import { sortByNewest } from '../lib/recipes';
+
+const recipes = sortByNewest(await getCollection('recipes'));
 ---
-<html lang="fi">
-  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Reseptit</title></head>
-  <body class="p-6">
-    <h1 class="text-3xl font-bold">Reseptit</h1>
-    <ul>{recipes.map((r) => <li>{r.data.title}</li>)}</ul>
-  </body>
-</html>
+
+<Layout title="Reseptit">
+  <h1 class="mb-6 text-3xl font-bold">Reseptit</h1>
+  {recipes.length > 0 ? <RecipeGrid recipes={recipes} /> : <p class="text-muted">Reseptejä ei ole vielä lisätty.</p>}
+</Layout>

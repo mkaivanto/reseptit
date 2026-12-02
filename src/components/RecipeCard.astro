@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import RecipeImage from './RecipeImage.astro';
+import { recipeUrl } from '../lib/url';
+
+interface Props {
+  recipe: CollectionEntry<'recipes'>;
+  eager?: boolean;
+}
+const { recipe, eager = false } = Astro.props;
+const { title, summary, image, imageAlt } = recipe.data;
+---
+
+<li class="group" data-recipe-card>
+  <a
+    href={recipeUrl(recipe.id)}
+    class="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-sm transition group-hover:shadow-md"
+  >
+    <RecipeImage
+      image={image}
+      alt={imageAlt}
+      sizes="(min-width: 1024px) 368px, (min-width: 640px) 50vw, 100vw"
+      loading={eager ? 'eager' : 'lazy'}
+    />
+    <div class="flex flex-1 flex-col gap-2 p-4">
+      <h2 class="text-xl font-semibold group-hover:text-accent">{title}</h2>
+      <p class="text-muted">{summary}</p>
+    </div>
+  </a>
+</li>

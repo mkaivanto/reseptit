@@ -1,0 +1,127 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Layout from '../../components/Layout.astro';
+import RecipeImage from '../../components/RecipeImage.astro';
+import TagList from '../../components/TagList.astro';
+import { formatDate } from '../../lib/recipes';
+
+export async function getStaticPaths() {
+  const recipes = await getCollection('recipes');
+  return recipes.map((recipe) => ({ params: { slug: recipe.id }, props: { recipe } }));
+}
+
+interface Props {
+  recipe: CollectionEntry<'recipes'>;
+}
+
+const { recipe } = Astro.props;
+const { title, summary, image, imageAlt, servings, ingredientGroups, notes, links, tags, created, updated } =
+  recipe.data;
+const { Content } = await render(recipe);
+const ogImage = image ? (await getImage({ src: image, width: 1200, format: 'jpeg' })).src : undefined;
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<Layout title={title} description={summary} ogImage={ogImage} ogType="article">
+  <article data-pagefind-body class="mx-auto max-w-5xl">
+    <header class="mb-6 grid gap-6 md:grid-cols-2 md:items-center">
+      <RecipeImage
+        image={image}
+        alt={imageAlt}
+        sizes="(min-width: 1024px) 496px, (min-width: 768px) 50vw, 100vw"
+        class="rounded-xl"
+        loading="eager"
+      />
+      <div class="flex flex-col gap-4">
+        <h1 class="text-3xl font-bold md:text-4xl" data-pagefind-meta="title">{title}</h1>
+        <p class="text-lg text-muted">{summary}</p>
+        {
+          servings !== undefined && (
+            <p>
+              <span class="font-semibold">Annosmäärä:</span> {servings}
+            </p>
+          )
+        }
+        <TagList tags={tags} pagefindFilter />
+      </div>
+    </header>
+
+    <div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <section aria-labelledby="ainesosat">
+        <h2 id="ainesosat" class="mb-3 text-2xl font-semibold">Ainesosat</h2>
+        {
+          ingredientGroups.map((group) => (
+            <div class="mb-4">
+              {group.title && <h3 class="mb-1 text-lg font-semibold">{group.title}</h3>}
+              <ul class="divide-y divide-border">
+                {group.items.map((item) => (
+                  <li class="flex gap-3 py-1.5">
+                    {item.amount && <span class="min-w-20 shrink-0 font-medium">{item.amount}</span>}
+                    <span>{item.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <section aria-labelledby="ohjeet">
+        <h2 id="ohjeet" class="mb-3 text-2xl font-semibold">Valmistus</h2>
+        <div class="prose prose-stone max-w-none prose-li:my-1">
+          <Content />
+        </div>
+
+        {
+          notes && notes.length > 0 && (
+            <>
+              <h2 class="mt-8 mb-3 text-2xl font-semibold">Vinkit</h2>
+              <ul class="list-disc space-y-1 pl-5">
+                {notes.map((note) => (
+                  <li>{note}</li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+
+        {
+          links && links.length > 0 && (
+            <>
+              <h2 class="mt-8 mb-3 text-2xl font-semibold">Linkit</h2>
+              <ul class="list-disc space-y-1 pl-5">
+                {links.map((link) => (
+                  <li>
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-accent underline hover:text-accent-hover"
+                    >
+                      {link.title}
+                      <span class="sr-only"> (avautuu uuteen välilehteen)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </section>
+    </div>
+
+    <footer class="mt-10 border-t border-border pt-4 text-sm text-muted">
+      <p>
+        Lisätty <time datetime={iso(created)}>{formatDate(created)}</time>
+        {
+          updated.getTime() !== created.getTime() && (
+            <>
+              · päivitetty <time datetime={iso(updated)}>{formatDate(updated)}</time>
+            </>
+          )
+        }
+      </p>
+    </footer>
+  </article>
+</Layout>

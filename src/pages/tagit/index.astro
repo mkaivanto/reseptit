@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../components/Layout.astro';
+import { collectTags } from '../../lib/recipes';
+import { tagUrl } from '../../lib/url';
+
+const tags = collectTags(await getCollection('recipes'));
+---
+
+<Layout title="Tagit" description="Kaikki reseptien tagit.">
+  <h1 class="mb-6 text-3xl font-bold">Tagit</h1>
+  <ul class="flex flex-wrap gap-3">
+    {
+      tags.map(({ tag, count }) => (
+        <li>
+          <a
+            href={tagUrl(tag)}
+            class="inline-flex items-center gap-2 rounded-full bg-tag-bg px-4 py-2 hover:bg-accent hover:text-white"
+          >
+            {tag}
+            <span class="text-sm opacity-75" aria-label={`${count} reseptiä`}>
+              ({count})
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Layout>

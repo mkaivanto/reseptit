@@ -1,0 +1,61 @@
+---
+import '../styles/global.css';
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+}
+
+const SITE_NAME = 'Reseptit';
+const { title, description = 'Kotikeittiön reseptikokoelma.', ogImage, ogType = 'website' } = Astro.props;
+const pageTitle = title === SITE_NAME ? title : `${title} – ${SITE_NAME}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = ogImage ? new URL(ogImage, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="fi_FI" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-screen flex-col bg-bg text-text antialiased">
+    <a href="#sisalto" class="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded focus:bg-surface focus:p-2">
+      Siirry sisältöön
+    </a>
+    <header class="border-b border-border bg-surface">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+        <a href={url()} class="text-2xl font-bold tracking-tight text-accent hover:text-accent-hover">{SITE_NAME}</a>
+        <nav aria-label="Päävalikko">
+          <ul class="flex gap-5 font-medium">
+            <li><a href={url()} class="hover:text-accent">Etusivu</a></li>
+            <li><a href={url('tagit/')} class="hover:text-accent">Tagit</a></li>
+            <li><a href={url('haku/')} class="hover:text-accent">Haku</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="sisalto" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <slot />
+    </main>
+    <footer class="border-t border-border py-6 text-center text-sm text-muted">
+      <p>{SITE_NAME}</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+---
+import Layout from '../components/Layout.astro';
+import { url } from '../lib/url';
+---
+
+<Layout title="Sivua ei löytynyt">
+  <div class="mx-auto max-w-xl py-12 text-center">
+    <h1 class="mb-4 text-3xl font-bold">Sivua ei löytynyt</h1>
+    <p class="mb-6 text-muted">Etsimääsi sivua ei ole olemassa. Resepti on ehkä poistettu tai sen osoite on muuttunut.</p>
+    <p class="flex justify-center gap-4">
+      <a href={url()} class="rounded-lg bg-accent px-4 py-2 text-white hover:bg-accent-hover">Etusivulle</a>
+      <a href={url('haku/')} class="rounded-lg border border-accent px-4 py-2 text-accent hover:bg-tag-bg">Hae reseptejä</a>
+    </p>
+  </div>
+</Layout>

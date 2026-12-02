@@ -1,0 +1,27 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Layout from '../../components/Layout.astro';
+import RecipeGrid from '../../components/RecipeGrid.astro';
+import { collectTags, recipesWithTag } from '../../lib/recipes';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const recipes = await getCollection('recipes');
+  return collectTags(recipes).map(({ tag }) => ({
+    params: { tag },
+    props: { tag, recipes: recipesWithTag(recipes, tag) },
+  }));
+}
+
+interface Props {
+  tag: string;
+  recipes: CollectionEntry<'recipes'>[];
+}
+const { tag, recipes } = Astro.props;
+---
+
+<Layout title={`Tagi: ${tag}`} description={`Reseptit tagilla ${tag}.`}>
+  <p class="mb-2"><a href={url('tagit/')} class="text-accent hover:underline">← Kaikki tagit</a></p>
+  <h1 class="mb-6 text-3xl font-bold">Tagi: {tag}</h1>
+  <RecipeGrid recipes={recipes} />
+</Layout>
