@@ -2,12 +2,16 @@
 import { getCollection } from 'astro:content';
 import Layout from '../components/Layout.astro';
 import RecipeGrid from '../components/RecipeGrid.astro';
+import SearchBox from '../components/SearchBox.astro';
 import { sortByNewest } from '../lib/recipes';
 
 const recipes = sortByNewest(await getCollection('recipes'));
 ---
 
 <Layout title="Reseptit">
+  <div class="mb-8 max-w-2xl">
+    <SearchBox />
+  </div>
   <h1 class="mb-6 text-3xl font-bold">Reseptit</h1>
   {recipes.length > 0 ? <RecipeGrid recipes={recipes} /> : <p class="text-muted">Reseptejä ei ole vielä lisätty.</p>}
 </Layout>

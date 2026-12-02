@@ -1,0 +1,45 @@
+---
+import Layout from '../components/Layout.astro';
+import { url } from '../lib/url';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<Layout title="Haku" description="Hae reseptejä nimellä, ainesosalla tai tagilla.">
+  <link slot="head" rel="stylesheet" href={url('pagefind/pagefind-ui.css')} />
+  <h1 class="mb-6 text-3xl font-bold">Haku</h1>
+  <div id="haku" data-base={base}>
+    <noscript>Haku vaatii JavaScriptin. Voit selata reseptejä myös <a href={url('tagit/')}>tagien</a> kautta.</noscript>
+  </div>
+  <script is:inline src={url('pagefind/pagefind-ui.js')}></script>
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('haku');
+      if (typeof PagefindUI === 'undefined') {
+        el.textContent = 'Hakuindeksiä ei löytynyt. Haku toimii vasta valmiissa buildissa (npm run build).';
+        return;
+      }
+      var ui = new PagefindUI({
+        element: '#haku',
+        baseUrl: el.dataset.base,
+        showImages: true,
+        showSubResults: false,
+        resetStyles: false,
+        autofocus: true,
+      });
+      var q = new URLSearchParams(window.location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    })();
+  </script>
+</Layout>
+
+<style is:global>
+  #haku {
+    --pagefind-ui-primary: var(--color-accent);
+    --pagefind-ui-text: var(--color-text);
+    --pagefind-ui-background: var(--color-surface);
+    --pagefind-ui-border: var(--color-border);
+    --pagefind-ui-tag: var(--color-tag-bg);
+    --pagefind-ui-font: inherit;
+  }
+</style>

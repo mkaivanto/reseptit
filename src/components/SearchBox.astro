@@ -1,0 +1,21 @@
+---
+import { url } from '../lib/url';
+
+interface Props {
+  value?: string;
+}
+const { value = '' } = Astro.props;
+---
+
+<form action={url('haku/')} method="get" role="search" class="flex gap-2">
+  <label for="hakukentta" class="sr-only">Hae reseptejä</label>
+  <input
+    id="hakukentta"
+    type="search"
+    name="q"
+    value={value}
+    placeholder="Hae reseptejä, esim. lohi tai pulla"
+    class="w-full min-w-0 flex-1 rounded-lg border border-border bg-surface px-4 py-2 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+  />
+  <button type="submit" class="rounded-lg bg-accent px-4 py-2 font-medium text-white hover:bg-accent-hover">Hae</button>
+</form>

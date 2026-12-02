@@ -1,0 +1,3 @@
+# Pagefind-hakuindeksin asetukset. Ajetaan buildin jälkeen: pagefind --site dist
+site: dist
+force_language: fi

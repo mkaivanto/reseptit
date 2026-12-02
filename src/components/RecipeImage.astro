@@ -9,15 +9,18 @@ interface Props {
   sizes: string;
   class?: string;
   loading?: 'eager' | 'lazy';
+  /** Merkitsee kuvan Pagefind-hakutuloksen kuvaksi (vain reseptisivulla). */
+  pagefind?: boolean;
 }
-const { image, alt = '', sizes, class: className = '', loading = 'lazy' } = Astro.props;
+const { image, alt = '', sizes, class: className = '', loading = 'lazy', pagefind = false } = Astro.props;
+const pagefindMeta = pagefind ? 'image[src], image_alt[alt]' : undefined;
 const classes = `aspect-[4/3] w-full object-cover ${className}`;
 ---
 
 {
   image ? (
-    <Image src={image} alt={alt} widths={[400, 800, 1200]} sizes={sizes} class={classes} loading={loading} />
+    <Image src={image} alt={alt} widths={[400, 800, 1200]} sizes={sizes} class={classes} loading={loading} data-pagefind-meta={pagefindMeta} />
   ) : (
-    <img src={placeholder.src} alt="" width="1600" height="1200" class={classes} loading={loading} data-placeholder />
+    <img src={placeholder.src} alt="" width="1600" height="1200" class={classes} loading={loading} data-placeholder data-pagefind-meta={pagefindMeta} />
   )
 }
