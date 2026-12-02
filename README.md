@@ -17,3 +17,5 @@ npm run verify   # kaikki tarkistukset ja build (ajetaan myös CI:ssä)
 ```
 
 Node-versio on tiedostossa `.nvmrc`.
+
+<!-- testi: koodi-PR -->
