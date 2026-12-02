@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    # Tämä nimi on mainin rulesetin vaadittu status check.
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+
+  automerge:
+    # Auto-merge vain PR:ille, jotka muuttavat pelkästään content/-kansiota.
+    name: automerge
+    needs: verify
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    env:
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Tarkista muuttuneet tiedostot
+        id: paths
+        run: |
+          git diff --name-only "$BASE_SHA...$HEAD_SHA" | tee changed.txt
+          if [ ! -s changed.txt ]; then
+            echo "content_only=false" >> "$GITHUB_OUTPUT"
+          elif grep -qv '^content/' changed.txt; then
+            echo "content_only=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::PR muuttaa muutakin kuin content/-kansiota, joten se vaatii omistajan tarkistuksen."
+          else
+            echo "content_only=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Kytke auto-merge (vain sisältömuutos)
+        if: steps.paths.outputs.content_only == 'true'
+        env:
+          # Oletus-GITHUB_TOKENilla tehty merge ei käynnistäisi deploy.yml:ää, siksi erillinen token.
+          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Secret AUTOMERGE_TOKEN puuttuu. Katso docs/SETUP.md."
+            exit 1
+          fi
+          gh pr edit "$PR_URL" --remove-label needs-review 2>/dev/null || true
+          gh pr merge "$PR_URL" --auto --squash
+
+      - name: Merkitse tarkistettavaksi (koodimuutos)
+        if: steps.paths.outputs.content_only == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create needs-review --color d93f0b \
+            --description "Muuttaa muutakin kuin sisältöä, vaatii omistajan tarkistuksen" 2>/dev/null || true
+          gh pr edit "$PR_URL" --add-label needs-review
+          # Jos PR oli aiemmin pelkkä sisältömuutos, auto-merge on voinut jäädä päälle.
+          gh pr merge "$PR_URL" --disable-auto 2>/dev/null || true

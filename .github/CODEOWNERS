@@ -1,0 +1,6 @@
+# Kaikki koodi vaatii omistajan tarkistuksen.
+* @mkaivanto
+
+# Sisällöllä ei ole omistajaa: reseptimuutokset voidaan yhdistää automaattisesti,
+# kun CI menee läpi (ks. .github/workflows/ci.yml ja docs/SETUP.md).
+/content/
