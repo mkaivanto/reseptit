@@ -35,7 +35,8 @@ Puhu suomea ja selkokieltä. Älä selitä Gitiä, PR:iä tai koodia, ellei käy
   npm run image:add -- <kuvatiedosto> <slug>
   ```
   Skripti kääntää, rajaa ja pienentää kuvan, poistaa sijaintitiedot ja tallentaa sen polkuun `content/recipes/images/<slug>.webp`. Lisää sitten reseptiin `image: ./images/<slug>.webp` ja `imageAlt`, joka kertoo lyhyesti, mitä kuvassa näkyy.
-  Skripti tarvitsee riippuvuudet: jos `node_modules/` puuttuu, aja ensin `npm ci`. Kuvaa ei saa lisätä reseptiin käsittelemättömänä.
+  Skripti tarvitsee riippuvuudet: jos `node_modules/` puuttuu, aja ensin `npm ci` (pilvisessiossa ne asentuvat automaattisesti).
+- Jos käyttäjä liittää kuvan keskusteluun, tarkista ensin, löytyykö se tiedostona (esim. `ls ~/.claude/uploads/` tai viestin mukana annettu polku). Jos kuva näkyy sinulle vain viestissä eikä tiedostona, käytä alla olevaa inbox-tapaa. Kuvaa ei saa lisätä reseptiin käsittelemättömänä.
 - Jos kuvaa ei saa liitettyä keskusteluun, pyydä käyttäjää lataamaan se GitHubissa kansioon `content/inbox/` (repon sivulla *Add file → Upload files*). Hae muutokset (`git pull`) ja aja `npm run image:add -- content/inbox/<tiedosto> <slug>`. Skripti poistaa lähdekuvan inboxista itse.
 - Tuetut muodot: jpg, png, webp, heic (iPhone), avif.
 - Ei kuvaa → jätä `image` ja `imageAlt` pois. Sivusto näyttää oletuskuvan.
@@ -57,15 +58,20 @@ Puhu suomea ja selkokieltä. Älä selitä Gitiä, PR:iä tai koodia, ellei käy
 Varsinainen tarkistus tehdään GitHubissa: CI ajaa jokaiselle PR:lle `npm run verify`-komennon (sisältölinttaus, tyyppitarkistus, testit ja build). Paikallinen tarkistus on vapaaehtoinen.
 
 1. Jos ympäristössä on riippuvuudet asennettuna (`node_modules/` on olemassa), aja nopea sisältötarkistus `npm run lint:content` ja korjaa sen virheet. Älä asenna Nodea tai riippuvuuksia pelkkää tarkistusta varten, vaan siirry suoraan PR:ään.
-2. Yksi resepti per PR. Tee uusi haara mainista (esim. `resepti/mummon-lihapullat`), commitoi, pushaa ja avaa PR mainiin (`gh pr create`).
+2. Yksi resepti per PR. Tee uusi haara mainista (esim. `resepti/mummon-lihapullat`), commitoi, pushaa ja avaa PR mainiin.
    - PR:n otsikko: "Resepti: lisää Korvapuustit", "Resepti: päivitä Korvapuustit" tai "Resepti: poista Korvapuustit".
-3. Odota CI:n tulos: `gh pr checks <PR-numero> --watch` (kestää muutaman minuutin).
-   - **`verify` epäonnistui:** lue virhe komennolla `gh run view <run-id> --log-failed` ja etsi rivit, jotka alkavat `VIRHE:`. Ilmoitukset ovat suomeksi ja kertovat tiedoston ja kentän (esim. *lohikeitto.md: summary on liian lyhyt, vähintään 20 merkkiä*). Korjaa resepti samaan haaraan, pushaa ja odota uudelleen. Älä avaa uutta PR:ää.
+   - Avaa PR ensisijaisesti sessiosi omilla GitHub-työkaluilla. Jos niitä ei ole, käytä REST-rajapintaa:
+     `gh api repos/mkaivanto/reseptit/pulls -f title="<otsikko>" -f head=<haara> -f base=main -f body="<kuvaus>"`
+3. Odota CI:n tulos (kestää muutaman minuutin). Tarkista tila muutaman kymmenen sekunnin välein:
+   `gh api repos/mkaivanto/reseptit/commits/<haara>/check-runs --jq '.check_runs[] | {name, status, conclusion}'`
+   - **`verify` epäonnistui:** hae virheloki komennolla `gh run view <run-id> --log-failed` (run-id löytyy check-runin `details_url`-osoitteesta) ja etsi rivit, jotka alkavat `VIRHE:`. Ilmoitukset ovat suomeksi ja kertovat tiedoston ja kentän (esim. *lohikeitto.md: summary on liian lyhyt, vähintään 20 merkkiä*). Korjaa resepti samaan haaraan, pushaa ja odota uudelleen. Älä avaa uutta PR:ää.
    - **Virhe ei liity reseptiin** (esim. build tai testi kaatuu, vaikka resepti on kunnossa): älä muuta koodia. Kerro käyttäjälle, että tarkistus jäi kesken teknisen vian takia ja että sivuston omistaja hoitaa asian.
-   - **`verify` meni läpi:** `automerge`-tarkistus yhdistää PR:n automaattisesti. Varmista komennolla `gh pr view <PR-numero> --json state`, että tila on `MERGED`.
+   - **`verify` meni läpi:** `automerge`-tarkistus yhdistää PR:n automaattisesti. Varmista, että PR on yhdistetty: `gh api repos/mkaivanto/reseptit/pulls/<PR-numero> --jq .merged` palauttaa `true`.
 4. Kerro käyttäjälle vasta sitten yhdellä lauseella, mitä tehtiin, ja että muutos näkyy sivustolla muutaman minuutin kuluttua osoitteessa https://mkaivanto.github.io/reseptit/.
 
 Varoitukset (esim. lähes samat tagit `pulla` / `pullat`) eivät estä julkaisua, mutta korjaa ne, jos voit.
+
+> **Pilvisessiot (Claude Code web / mobiili):** `gh pr`- ja `gh issue`-alikomennot eivät toimi, koska ne käyttävät GraphQL-rajapintaa, jonka pilviympäristön GitHub-välityspalvelin estää. Käytä yllä olevia `gh api` -komentoja tai session GitHub-työkaluja. Riippuvuudet asentuvat pilvisessiossa automaattisesti (`scripts/cloud-setup.sh`).
 
 ## Hyödylliset komennot
 
@@ -75,7 +81,7 @@ Varoitukset (esim. lähes samat tagit `pulla` / `pullat`) eivät estä julkaisua
 | `npm run image:add -- <kuva> <slug>` | Lisää reseptille kuvan |
 | `npm run lint:content` | Pelkkä sisältötarkistus (nopea) |
 | `npm run verify` | Kaikki tarkistukset ja build (CI ajaa tämän jokaiselle PR:lle) |
-| `gh pr checks <nro> --watch` | Odottaa PR:n tarkistusten tuloksen |
+| `gh api repos/mkaivanto/reseptit/commits/<haara>/check-runs --jq '.check_runs[] \| {name, status, conclusion}'` | PR:n tarkistusten tila |
 | `npm run dev` | Kehityspalvelin (haku toimii vain buildissa: `npm run build && npm run preview`) |
 
 ## Esimerkkejä pyynnöistä
