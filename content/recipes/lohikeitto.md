@@ -19,7 +19,7 @@ links:
   - { title: Video valmistuksesta, url: https://example.com/lohikeitto-video }
 tags: [keitot, kala, arkiruoka]
 created: 2026-11-30
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 1. Kuori ja kuutioi perunat ja porkkana. Hienonna sipuli.
