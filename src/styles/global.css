@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+/* Värit CSS-muuttujina, jotta tumma teema on myöhemmin helppo lisätä. */
+:root {
+  --color-bg: #fbf8f3;
+  --color-surface: #ffffff;
+  --color-text: #2b2621;
+  --color-muted: #6b625a;
+  --color-border: #e6ddd2;
+  --color-accent: #b4532a;
+  --color-accent-hover: #8f3f1d;
+  --color-tag-bg: #f3e7dc;
+}
+
+@theme inline {
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-text: var(--color-text);
+  --color-muted: var(--color-muted);
+  --color-border: var(--color-border);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-tag-bg: var(--color-tag-bg);
+}
+
+html {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
