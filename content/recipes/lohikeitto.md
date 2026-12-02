@@ -1,6 +1,6 @@
 ---
 title: Lohikeitto
-summary: Kermainen lohikeitto perunoista, porkkanasta ja tuoreesta tillistä. Valmistuu puolessa tunnissa.
+summary: Liian lyhyt.
 servings: 4
 ingredientGroups:
   - items:
