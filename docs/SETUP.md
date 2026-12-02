@@ -2,7 +2,7 @@
 
 Nämä asetukset tehdään GitHubin web-käyttöliittymässä, eikä niitä voi muuttaa koodista. Ilman niitä sivustoa ei julkaista eikä auto-merge toimi.
 
-Repo on yksityinen. GitHub Pages ja rulesetit yksityisessä repossa vaativat maksullisen tilauksen (GitHub Pro, Team tai Enterprise). Tämä ohje olettaa, että sellainen on käytössä.
+Repo on julkinen, joten GitHub Pages, rulesetit ja Actions-minuutit ovat ilmaisia (Free-tilaus riittää). Yksityisenä samat ominaisuudet vaatisivat Team-tilauksen.
 
 ## 1. Yleiset asetukset
 
@@ -17,7 +17,6 @@ Repo on yksityinen. GitHub Pages ja rulesetit yksityisessä repossa vaativat mak
 **Settings → Pages**
 
 - [ ] *Build and deployment → Source*: **GitHub Actions**.
-- [ ] Yksityisen repon Pages-sivu on oletuksena julkinen. Jos sen pitää näkyä vain organisaation jäsenille, valitse *Visibility: Private* (vaatii Enterprise Cloudin).
 
 Sivuston osoite on `https://mkaivanto.github.io/reseptit/`. Ensimmäinen julkaisu käynnistyy seuraavasta pushista mainiin. Voit käynnistää sen myös käsin: *Actions → Deploy → Run workflow*.
 
@@ -63,7 +62,7 @@ Vaihtoehto PAT:lle on oma GitHub App, jolla on samat oikeudet. Sen token haetaan
 `.github/CODEOWNERS` merkitsee kaiken koodin omistajaksi `@mkaivanto` ja jättää `content/`-kansion ilman omistajaa.
 
 - [ ] Jos haluat CODEOWNERSin varsinaiseksi suojaksi, laita rulesetin PR-säännössä päälle *Require review from Code Owners*. **Huomio:** GitHub ei anna PR:n tekijän hyväksyä omaa PR:ään. Jos Claude Code toimii sinun tunnuksellasi, myös sinun omat koodi-PR:si jäävät silloin odottamaan, kunnes ohitat säännön bypass-listan kautta.
-- [ ] Testaa ennen kuin luotat siihen, että sisältö-PR menee läpi ilman hyväksyntää myös tämän asetuksen kanssa (kohta 7).
+- [ ] Testaa ennen kuin luotat siihen, että sisältö-PR menee läpi ilman hyväksyntää myös tämän asetuksen kanssa (kohta 8).
 
 Varsinainen suoja on CI:n polkutarkistus: auto-merge kytketään vain, jos PR muuttaa pelkästään `content/`-kansiota. Muut PR:t saavat labelin `needs-review`.
 
@@ -72,7 +71,15 @@ Varsinainen suoja on CI:n polkutarkistus: auto-merge kytketään vain, jos PR mu
 - Koodi-PR (mikä tahansa muutos `content/`-kansion ulkopuolella) saa labelin `needs-review`, eikä sitä mergetä automaattisesti.
 - Tarkista diff ja mergeä PR itse (*Squash and merge*), kun `verify` on vihreä.
 
-## 7. Käyttöönoton testaus
+## 7. Julkinen repo: ulkopuolisten PR:t
+
+Kuka tahansa voi forkata julkisen repon ja avata PR:n. Nykyiset asetukset suojaavat siltä näin:
+
+- Forkista tuleva PR ei koskaan mergeydy automaattisesti: `automerge`-job ajetaan vain, kun PR:n haara on tässä repossa, eikä forkin PR saa secretejä (`AUTOMERGE_TOKEN`) käyttöönsä.
+- Vain sinulla on kirjoitusoikeus, joten ulkopuolinen ei voi pushata haaroja tai mergetä.
+- [ ] Tarkista *Settings → Actions → General → Approval for running fork pull request workflows from contributors*: valitse **Require approval for all external contributors**, jolloin forkin PR:n CI käynnistyy vasta, kun hyväksyt sen.
+
+## 8. Käyttöönoton testaus
 
 - [ ] **Rikkinäinen sisältö estyy:** tee PR, jossa reseptin `summary` on alle 20 merkkiä. `verify` epäonnistuu, eikä *Merge*-nappi ole käytettävissä.
 - [ ] **Sisältö-PR mergeytyy itsestään:** tee PR, joka muuttaa vain yhtä reseptiä (esim. `updated`-päivä). `verify` menee läpi, `automerge` kytkee auto-mergen, PR mergeytyy ja *Deploy*-workflow julkaisee sivuston.
@@ -81,4 +88,3 @@ Varsinainen suoja on CI:n polkutarkistus: auto-merge kytketään vain, jos PR mu
 ## Tunnetut rajoitukset
 
 - **Samanaikaiset sisältö-PR:t:** kun *Require branches to be up to date* on päällä ja kaksi sisältö-PR:ää on auki yhtä aikaa, jälkimmäinen jää odottamaan päivitystä ensimmäisen mergen jälkeen. Paina PR:ssä *Update branch*, jolloin CI ajetaan uudelleen ja auto-merge jatkaa. Vaihtoehtoisesti ota käyttöön *merge queue* tai poista up-to-date-vaatimus.
-- **Pages-sivu on julkinen**, vaikka repo on yksityinen (ellei käytössä ole Enterprise Cloudia).
