@@ -15,7 +15,7 @@ Tee nämä yhdessä sivuston omistajan kanssa. Aikaa kuluu noin 15–20 minuutti
 5. **Yhdistä GitHub.** Avaa sovelluksessa **Code**-välilehti, tai selaimessa https://claude.ai/code, ja seuraa ohjeita GitHubin yhdistämiseksi. Kun sinulta kysytään ympäristöä, oletusasetukset käyvät.
 6. **Testi.** Lisää yksi resepti yhdessä omistajan kanssa ohjeen [Näin lisäät reseptin](#näin-lisäät-reseptin) mukaan.
 
-> Omistajalle: käyttäjän GitHub-tilillä pitää olla kirjoitusoikeus repoon (askel 2). Clauden GitHub-sovelluksen asentaminen itse repoon ei ole pakollista. Sitä tarvitaan vain lisäominaisuuksiin, kuten PR:ien automaattiseen korjaukseen (Auto-fix) ja Projects-näkymään.
+> Omistajalle: käyttäjän GitHub-tilillä pitää olla kirjoitusoikeus repoon (askel 2). Lisäksi Clauden GitHub-sovelluksen (https://github.com/apps/claude) pitää olla asennettuna repoon. Ilman sitä Claude voi lukea repoa mutta ei tallentaa muutoksia (push epäonnistuu virheellä 403).
 
 ## Näin lisäät reseptin
 

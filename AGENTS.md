@@ -67,11 +67,11 @@ Varsinainen tarkistus tehdään GitHubissa: CI ajaa jokaiselle PR:lle `npm run v
    - **`verify` epäonnistui:** hae virheloki komennolla `gh run view <run-id> --log-failed` (run-id löytyy check-runin `details_url`-osoitteesta) ja etsi rivit, jotka alkavat `VIRHE:`. Ilmoitukset ovat suomeksi ja kertovat tiedoston ja kentän (esim. *lohikeitto.md: summary on liian lyhyt, vähintään 20 merkkiä*). Korjaa resepti samaan haaraan, pushaa ja odota uudelleen. Älä avaa uutta PR:ää.
    - **Virhe ei liity reseptiin** (esim. build tai testi kaatuu, vaikka resepti on kunnossa): älä muuta koodia. Kerro käyttäjälle, että tarkistus jäi kesken teknisen vian takia ja että sivuston omistaja hoitaa asian.
    - **`verify` meni läpi:** `automerge`-tarkistus yhdistää PR:n automaattisesti. Varmista, että PR on yhdistetty: `gh api repos/mkaivanto/reseptit/pulls/<PR-numero> --jq .merged` palauttaa `true`.
-
-> **Pilvisessiot (Claude Code web / mobiili):** `gh pr`- ja `gh issue`-alikomennot eivät toimi, koska ne käyttävät GraphQL-rajapintaa, jonka pilviympäristön GitHub-välityspalvelin estää. Käytä yllä olevia `gh api` -komentoja tai session GitHub-työkaluja. Riippuvuudet asentuvat pilvisessiossa automaattisesti (`scripts/cloud-setup.sh`).
 4. Kerro käyttäjälle vasta sitten yhdellä lauseella, mitä tehtiin, ja että muutos näkyy sivustolla muutaman minuutin kuluttua osoitteessa https://mkaivanto.github.io/reseptit/.
 
 Varoitukset (esim. lähes samat tagit `pulla` / `pullat`) eivät estä julkaisua, mutta korjaa ne, jos voit.
+
+> **Pilvisessiot (Claude Code web / mobiili):** `gh pr`- ja `gh issue`-alikomennot eivät toimi, koska ne käyttävät GraphQL-rajapintaa, jonka pilviympäristön GitHub-välityspalvelin estää. Käytä yllä olevia `gh api` -komentoja tai session GitHub-työkaluja. Riippuvuudet asentuvat pilvisessiossa automaattisesti (`scripts/cloud-setup.sh`).
 
 ## Hyödylliset komennot
 

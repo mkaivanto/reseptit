@@ -16,7 +16,7 @@ if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$current" ]; then
 fi
 
 # Pilviympäristössä on Node 22; package.json pyytää Node 26:ta CI:tä varten.
-# Kaikki työkalut toimivat Node 22:lla, joten engine-varoitus on harmiton.
-npm ci --no-audit --no-fund --loglevel=error
+# Testattu: lint:content, tags, image:add ja koko verify toimivat Node 22:lla.
+npm ci --no-audit --no-fund --no-update-notifier --loglevel=error
 echo "$current" > "$stamp"
 echo "Riippuvuudet asennettu."
