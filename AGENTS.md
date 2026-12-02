@@ -35,6 +35,7 @@ Puhu suomea ja selkokieltä. Älä selitä Gitiä, PR:iä tai koodia, ellei käy
   npm run image:add -- <kuvatiedosto> <slug>
   ```
   Skripti kääntää, rajaa ja pienentää kuvan, poistaa sijaintitiedot ja tallentaa sen polkuun `content/recipes/images/<slug>.webp`. Lisää sitten reseptiin `image: ./images/<slug>.webp` ja `imageAlt`, joka kertoo lyhyesti, mitä kuvassa näkyy.
+  Skripti tarvitsee riippuvuudet: jos `node_modules/` puuttuu, aja ensin `npm ci`. Kuvaa ei saa lisätä reseptiin käsittelemättömänä.
 - Jos kuvaa ei saa liitettyä keskusteluun, pyydä käyttäjää lataamaan se GitHubissa kansioon `content/inbox/` (repon sivulla *Add file → Upload files*). Hae muutokset (`git pull`) ja aja `npm run image:add -- content/inbox/<tiedosto> <slug>`. Skripti poistaa lähdekuvan inboxista itse.
 - Tuetut muodot: jpg, png, webp, heic (iPhone), avif.
 - Ei kuvaa → jätä `image` ja `imageAlt` pois. Sivusto näyttää oletuskuvan.
@@ -51,14 +52,20 @@ Puhu suomea ja selkokieltä. Älä selitä Gitiä, PR:iä tai koodia, ellei käy
 - Varmista käyttäjältä reseptin nimellä ennen poistoa ("Poistanko reseptin Kaalilaatikko?").
 - Poista `content/recipes/<slug>.md` ja sen kuva `content/recipes/images/<slug>.webp`, jos sellainen on.
 
-## Ennen PR:ää (pakollinen)
+## PR ja tarkistukset (pakollinen)
 
-1. Aja `npm run verify`. Se tekee sisältölinttauksen, tyyppitarkistuksen, testit ja buildin. Virheilmoitukset ovat suomeksi ja kertovat tiedoston ja kentän. Korjaa virheet itse, kunnes komento menee läpi.
-   - Varoitukset (esim. lähes samat tagit `pulla` / `pullat`) eivät estä julkaisua, mutta korjaa ne, jos voit.
+Varsinainen tarkistus tehdään GitHubissa: CI ajaa jokaiselle PR:lle `npm run verify`-komennon (sisältölinttaus, tyyppitarkistus, testit ja build). Paikallinen tarkistus on vapaaehtoinen.
+
+1. Jos ympäristössä on riippuvuudet asennettuna (`node_modules/` on olemassa), aja nopea sisältötarkistus `npm run lint:content` ja korjaa sen virheet. Älä asenna Nodea tai riippuvuuksia pelkkää tarkistusta varten, vaan siirry suoraan PR:ään.
 2. Yksi resepti per PR. Tee uusi haara mainista (esim. `resepti/mummon-lihapullat`), commitoi, pushaa ja avaa PR mainiin (`gh pr create`).
    - PR:n otsikko: "Resepti: lisää Korvapuustit", "Resepti: päivitä Korvapuustit" tai "Resepti: poista Korvapuustit".
-3. CI ajaa samat tarkistukset. Kun ne menevät läpi, sisältö-PR mergeytyy automaattisesti ja sivusto päivittyy muutamassa minuutissa. Jos CI epäonnistuu, korjaa virhe samaan haaraan.
-4. Kerro käyttäjälle lopuksi yhdellä lauseella, mitä tehtiin, ja että muutos näkyy sivustolla muutaman minuutin kuluttua osoitteessa https://mkaivanto.github.io/reseptit/.
+3. Odota CI:n tulos: `gh pr checks <PR-numero> --watch` (kestää muutaman minuutin).
+   - **`verify` epäonnistui:** lue virhe komennolla `gh run view <run-id> --log-failed` ja etsi rivit, jotka alkavat `VIRHE:`. Ilmoitukset ovat suomeksi ja kertovat tiedoston ja kentän (esim. *lohikeitto.md: summary on liian lyhyt, vähintään 20 merkkiä*). Korjaa resepti samaan haaraan, pushaa ja odota uudelleen. Älä avaa uutta PR:ää.
+   - **Virhe ei liity reseptiin** (esim. build tai testi kaatuu, vaikka resepti on kunnossa): älä muuta koodia. Kerro käyttäjälle, että tarkistus jäi kesken teknisen vian takia ja että sivuston omistaja hoitaa asian.
+   - **`verify` meni läpi:** `automerge`-tarkistus yhdistää PR:n automaattisesti. Varmista komennolla `gh pr view <PR-numero> --json state`, että tila on `MERGED`.
+4. Kerro käyttäjälle vasta sitten yhdellä lauseella, mitä tehtiin, ja että muutos näkyy sivustolla muutaman minuutin kuluttua osoitteessa https://mkaivanto.github.io/reseptit/.
+
+Varoitukset (esim. lähes samat tagit `pulla` / `pullat`) eivät estä julkaisua, mutta korjaa ne, jos voit.
 
 ## Hyödylliset komennot
 
@@ -67,7 +74,8 @@ Puhu suomea ja selkokieltä. Älä selitä Gitiä, PR:iä tai koodia, ellei käy
 | `npm run tags` | Listaa käytössä olevat tagit |
 | `npm run image:add -- <kuva> <slug>` | Lisää reseptille kuvan |
 | `npm run lint:content` | Pelkkä sisältötarkistus (nopea) |
-| `npm run verify` | Kaikki tarkistukset ja build, aja aina ennen PR:ää |
+| `npm run verify` | Kaikki tarkistukset ja build (CI ajaa tämän jokaiselle PR:lle) |
+| `gh pr checks <nro> --watch` | Odottaa PR:n tarkistusten tuloksen |
 | `npm run dev` | Kehityspalvelin (haku toimii vain buildissa: `npm run build && npm run preview`) |
 
 ## Esimerkkejä pyynnöistä
