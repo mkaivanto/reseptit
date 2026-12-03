@@ -1,6 +1,8 @@
 ---
 title: Uunijuurekset airfryerissa
 summary: Vegaaniset, timjamilla maustetut juurekset, jotka kypsyvät airfryerissa noin vartissa. Sopivat lisukkeeksi arkeen.
+image: ./images/uunijuurekset-airfryerissa.webp
+imageAlt: Musta airfryer keittiön työtasolla, vieressä maustehylly.
 servings: 2
 ingredientGroups:
   - items:
